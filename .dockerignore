@@ -1,6 +1,7 @@
 .__pycache__/
 .gitignore
 .idea/
+/data/*
 .venv/
 tasks.py
 

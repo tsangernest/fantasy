@@ -19,6 +19,7 @@ RUN uv sync --frozen --no-install-project --all-groups
 
 
 COPY src/ ./src
+COPY /data .
 
 
 RUN uv sync --frozen --all-groups

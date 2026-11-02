@@ -1,8 +1,10 @@
+from functools import partial
 from typing import AsyncGenerator
 
 import pytest
 from fastapi import FastAPI
 from httpx import AsyncClient as httpxAsyncClient
+from ollama import AsyncClient as ollamaAsyncClient
 from sqlalchemy import select
 
 from src.api.deps import SessionDep, get_db
@@ -43,9 +45,19 @@ async def aclient(app) ->  AsyncGenerator[httpxAsyncClient, None]:
     # "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 
     async with httpxAsyncClient(
-            base_url=BASE_URL,
-            params=PARAMS,
-            headers=HEADERS,
+        base_url=BASE_URL,
+        params=PARAMS,
+        headers=HEADERS,
     ) as aclient:
         yield aclient
+
+
+@pytest.fixture(scope="module")
+async def oclient(app):
+    async with ollamaAsyncClient(timeout=600) as oclient:
+        yield partial(
+            oclient.generate,
+            model="my-gemma4",
+            format="json",
+        )
 
